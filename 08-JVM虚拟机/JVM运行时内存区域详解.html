@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JVM 运行时内存区域 · Java 面试图解 A2-07</title>
+<style>
+:root{--ink:#24243e;--dim:#52536e;--violet:#55439b;--lilac:#ece8fb;--mint:#dcf3eb;--teal:#136550;--line:#d8d8e5;--paper:#fafafd}
+*{box-sizing:border-box}html{scroll-padding-top:20px}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}main,header,footer{max-width:1120px;margin:auto;padding-inline:clamp(18px,4vw,52px)}header{display:flex;align-items:center;justify-content:space-between;padding-block:20px;border-bottom:1px solid var(--line);font-size:14px;font-weight:650}.brand{display:flex;gap:12px;align-items:center}.mark{display:grid;grid-template-columns:repeat(2,8px);gap:3px}.mark i{background:var(--violet);height:8px;border-radius:2px}.mark i:last-child{background:#56ae96}.mono,.kicker,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.kicker{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--violet)}h1,h2,h3,p,figure{margin:0}h1,h2{line-height:1.25;letter-spacing:-.035em}h1{font-size:clamp(34px,5.5vw,64px);margin:13px 0 16px}h2{font-size:clamp(25px,3vw,36px);margin:8px 0 14px}h3{font-size:21px;line-height:1.45}p+p{margin-top:10px}.intro{padding:clamp(30px,5vw,65px) 0 23px}.intro p{color:var(--dim);font-size:clamp(17px,2vw,21px)}.map{background:#302c50;color:white;border-radius:18px;padding:clamp(16px,3.6vw,36px);background-image:radial-gradient(#514c6d 1px,transparent 1px);background-size:14px 14px}.mapHead,.laneHead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.mapHead{margin-bottom:18px}.mapHead b{font-size:20px}.mapHead small{color:#e2deef}.threads{display:grid;grid-template-columns:1fr 1fr;gap:14px}.lane{background:#f4f1fb;color:var(--ink);padding:16px;border-radius:10px}.laneHead{margin-bottom:10px}.laneHead span{font-size:13px;color:var(--violet)}.chips{display:flex;gap:6px;flex-wrap:wrap}.chips a,.store a{color:inherit;background:white;border-radius:5px;padding:5px 9px;font-size:15px;text-decoration:none;border:1px solid #d6d1e5}.chips a:hover,.store a:hover{text-decoration:underline}.bridge{display:flex;justify-content:space-around;height:25px}.bridge i{height:100%;border-left:2px dashed #a9dacb}.store{border-radius:10px;background:var(--mint);color:#134e40;padding:13px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.store strong{margin-right:auto}.store a{border-color:#b1d9cb}.map figcaption{margin-top:12px;color:#e2deef;font-size:14px}.jump{display:flex;flex-wrap:wrap;gap:10px 25px;padding:17px 0;border-bottom:1px solid var(--line);font-size:15px}a{color:var(--violet);text-underline-offset:4px}a:focus-visible,summary:focus-visible{outline:3px solid #ce7916;outline-offset:3px}section{padding-block:38px 6px}.lead{color:var(--dim);max-width:80ch;margin-bottom:16px}.entry{display:grid;grid-template-columns:minmax(150px,23%) 1fr;gap:18px;padding:21px 0;border-top:1px solid var(--line);scroll-margin-top:10px}.tag{display:inline-block;border-radius:4px;font-size:12px;letter-spacing:.06em;font-weight:700;padding:1px 7px;background:var(--lilac);color:var(--violet);margin-bottom:6px}.shared{color:var(--teal);background:var(--mint)}.entry p{margin:0}.entry p+p{margin-top:8px}.entry:target{background:#f1eef9}.inset{background:#eeedf5;border-left:3px solid var(--violet);padding:14px 18px;margin-top:12px}.example{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.codebox{background:#302c50;color:#f8f7ff;padding:20px;border-radius:10px;min-width:0}.codebox small{color:#d4cceb}pre{margin:8px 0 0;line-height:1.7;font-size:15px;overflow-x:auto}.trace{display:grid;gap:8px;align-content:center}.trace div{padding:11px 16px;background:var(--lilac);border-radius:7px}.trace div:last-child{background:var(--mint)}.trace b{display:block}.steps{padding-left:1.5em}.steps li{padding-left:.25em;margin-bottom:8px}.steps li::marker{color:var(--violet);font-weight:700}details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:650}details p{padding:8px 6px 0;color:var(--dim)}code{font-size:.91em;overflow-wrap:anywhere}.errors{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.errors article{border-top:3px solid var(--violet);padding:14px;background:#f1eff7;border-radius:0 0 8px 8px}.errors article:nth-child(n+2){border-color:var(--teal)}.errors code{display:block;margin:8px 0;color:var(--dim);font-size:14px}.answer{background:var(--mint);border-radius:14px;padding:clamp(18px,4vw,35px);margin:35px 0 0}.answer .kicker{color:var(--teal)}.answer blockquote{margin:0;font-size:19px;line-height:1.9}footer{margin:35px auto;color:var(--dim);font-size:14px}footer a{margin-right:12px;display:inline-block}
+@media(max-width:700px){.entry,.example,.errors{grid-template-columns:1fr}.entry{gap:8px}.entry h3,.entry .tag{display:inline-block;margin-right:7px}.threads{gap:8px}.lane{padding:10px}.laneHead{display:block}.laneHead span{display:block}.chips{display:grid}.chips a{font-size:13px;text-align:center;padding:4px}.mapHead{flex-wrap:wrap;gap:0 10px}.store strong{width:100%}.jump{gap:7px 16px}section{padding-top:30px}.errors{gap:9px}header{font-size:13px}.map{padding:15px}}
+@media print{body{font-size:11pt}.jump{display:none}.map,.codebox,.answer,.tag,.trace div{-webkit-print-color-adjust:exact;print-color-adjust:exact}section{padding-top:16px}.entry,details,article,.answer,.example,.map{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><span class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Java 面试图解</span><span class="mono">A2-07 / JVM 基础</span></header>
+<main>
+<div class="intro"><div class="kicker">运行时数据区　/　入门篇</div><h1>JVM 运行时内存区域</h1><p>两个线程跑同一段代码，各自记住执行进度，也可以访问同一个对象。</p></div>
+<figure class="map" aria-labelledby="map-title">
+<div class="mapHead"><b id="map-title">一个 JVM 里的内存地图</b><small>点区域名称，查看它的用途 ↓</small></div>
+<div class="threads"><div class="lane"><div class="laneHead"><b>线程 A</b><span>私有 · A 自己的一份</span></div><div class="chips"><a href="#pc">程序计数器</a><a href="#stack">虚拟机栈</a><a href="#native">本地方法栈</a></div></div>
+<div class="lane"><div class="laneHead"><b>线程 B</b><span>私有 · B 自己的一份</span></div><div class="chips"><a href="#pc">程序计数器</a><a href="#stack">虚拟机栈</a><a href="#native">本地方法栈</a></div></div></div>
+<div class="bridge" aria-hidden="true"><i></i><i></i></div><div class="store"><strong>线程 A、B 共享</strong><a href="#heap">堆（对象和数组）</a><a href="#method">方法区（类的信息）</a></div>
+<figcaption>按种类数，一共五类。每增加一个线程，上面多一套私有执行记录，下面仍是同一个堆和方法区。</figcaption></figure>
+<nav class="jump" aria-label="章节导航"><a href="#regions">五个区域</a><a href="#example">跟着代码走</a><a href="#errors">看懂报错</a><a href="#more">进阶追问</a><a href="#recite">面试速答</a></nav>
+<section id="regions"><div class="kicker">理解分类</div><h2>哪些东西需要每人一份？</h2><p class="lead">JVM 就是运行 Java 程序的虚拟机。一个程序可以有多条执行路线，每一条叫作一个线程。想象两个人看同一本书，书的内容可以共用，但每个人都需要自己的书签和草稿纸。</p>
+<article class="entry" id="pc"><div><span class="tag">线程私有</span><h3>程序计数器</h3></div><div><p><b>像书签，记住读到哪儿。</b> 执行 Java 方法时，它记录当前字节码指令的位置。字节码就是 JVM 能执行的一条条指令，一行 Java 代码可能对应好几条。</p><p>线程 A 暂停、线程 B 开始运行时，各自保留自己的位置。执行本地方法时，规范没有定义计数器的值。</p></div></article>
+<article class="entry" id="stack"><div><span class="tag">线程私有</span><h3>虚拟机栈</h3></div><div><p><b>像一叠草稿纸，每调用一次 Java 方法，就在栈顶放一张纸。</b> 这张纸叫作「栈帧」。比如 <code>main()</code> 调用 <code>read()</code>，后者的栈帧压在前者上面。<code>read()</code> 返回时，它的栈帧弹出，<code>main()</code> 接着运行。</p><p>栈帧里的<b>局部变量表</b>保存参数和局部变量，<b>操作数栈</b>暂放计算用的值。栈帧还支持<b>动态链接</b>（找到实际要调用的方法等）和<b>方法返回</b>（让调用者从正确的位置继续）。</p></div></article>
+<article class="entry" id="native"><div><span class="tag">线程私有</span><h3>本地方法栈</h3></div><div><p><b>线程调用本地代码时也需要工作空间。</b> 有些 Java 方法标有 <code>native</code>，实际工作交给 C 或 C++ 等语言编写的代码。本地方法栈为这类调用服务。“本地”在这里指本地代码，和“局部变量”是两个概念。</p><p>面试按职责把两个栈分开说即可。具体 JVM 可以共用底层栈来完成这两种工作。</p></div></article>
+<article class="entry" id="heap"><div><span class="tag shared">线程共享</span><h3>堆</h3></div><div><p><b>对象和数组放在堆里。</b> 比如 <code>new Book()</code> 创建一本书，多个线程只要拿到指向它的引用，就能访问同一本书。引用可以理解为“凭它能找到对象”的值。</p><p>堆由垃圾回收器管理。对象只被一个线程使用时，也照样可以住在堆里。“共享”说的是区域的归属；一个线程要访问具体对象，仍需要能找到它。</p></div></article>
+<article class="entry" id="method"><div><span class="tag shared">线程共享</span><h3>方法区</h3></div><div><p><b>类描述一类对象长什么样，方法区保存加载后的类信息。</b> 例如 <code>Book</code> 有哪些字段、有哪些方法、方法的字节码是什么。每个类还有自己的运行时常量池，保存常量以及对类、字段、方法等的符号引用。</p><p>可以把类看成书的设计图。创建十本书，堆里可以有十个对象；只要它们属于同一个已加载的类，就共用一份类定义。</p></div></article>
+</section>
+<section id="example"><div class="kicker">代码走读</div><h2>同一本书，两个人分别读到第几页？</h2><p class="lead">主线程先创建一本 100 页的书，再把同一本书交给 A、B。下面只看计算剩余页数的方法。假设 A 读了 10 页，B 读了 40 页。</p>
+<div class="example"><div class="codebox"><small>Java · 方法节选</small><pre><code>class Book {
+    final int pages = 100;
+
+    static int left(Book book,
+                    int read) {
+        return book.pages - read;
+    }
+}</code></pre></div><div class="trace"><div><b>A 的栈帧</b><code>read = 10</code>　book → 同一本书</div><div><b>B 的栈帧</b><code>read = 40</code>　book → 同一本书</div><div><b>共享的堆</b>一个 Book 对象，总页数 100</div></div></div>
+<ol class="steps"><li><b>进入方法。</b> A 和 B 分别调用 <code>left</code>，各自的虚拟机栈里都多了一个栈帧。两个参数都叫 <code>read</code>，但一个存 10，一个存 40。</li><li><b>找到对象。</b> 两个栈帧里的 <code>book</code> 各保存一份引用，两份引用都指向堆里的同一个对象。传入引用时，没有复制整本书。</li><li><b>计算并返回。</b> A 算出 90，B 算出 60。各自返回后，各自的 <code>left</code> 栈帧弹出。只要主线程还持有这本书并且后面还要用，堆里的对象就继续存在。</li></ol>
+<div class="inset"><b>哪里能看出“私有”？</b> 即使 A 已经算完并返回，B 也可以刚进入方法。A 的返回只弹出自己的栈帧，B 仍按自己的程序计数器继续执行。</div>
+</section>
+<section id="errors"><div class="kicker">把报错和区域对上</div><h2>到底是哪儿装不下了？</h2><p class="lead">先看错误名，再回想当时程序在做什么。下面是最常见的三种情况。</p>
+<div class="errors"><article><h3>调用层数太深</h3><code>StackOverflowError</code><p>一个方法反复调用自己，迟迟不返回，栈帧越摞越高。超过当前线程允许的栈深度，就会栈溢出。</p></article>
+<article><h3>对象放不下</h3><code>OutOfMemoryError: Java heap space</code><p>比如一直把新对象放进仍在使用的列表，垃圾回收后，堆里依然腾不出足够的空间供下一次分配。</p></article>
+<article><h3>类信息放不下</h3><code>OutOfMemoryError: Metaspace</code><p>比如不断用动态代理生成不同的类，又一直保留它们的类加载器。HotSpot 无法再为类元数据分配空间时，就可能报这个错。</p></article></div>
+<details><summary>程序计数器和两个栈，也会报内存不足吗？</summary><p>程序计数器是这五类中唯一没有由 JVM 规范规定 <code>OutOfMemoryError</code> 的区域。虚拟机栈和本地方法栈除了可能栈溢出，在创建线程或扩展栈时，如果无法分配所需内存，也可能抛出 <code>OutOfMemoryError</code>。</p></details></section>
+<section id="more"><div class="kicker">进阶追问 · 按需展开</div><h2>参考答案里的几个容易混淆的词</h2>
+<details><summary>方法区、永久代、元空间是什么关系？为什么要换？</summary><p><b>方法区是 JVM 规范规定的职责。</b>HotSpot 是一种具体的 JVM。JDK 7 的 HotSpot 用永久代（PermGen）保存类元数据。JDK 8 起移除了永久代，改用本机内存中的元空间（Metaspace）保存类元数据。</p><p>以前需要估计永久代该给多大，加载的类多了就可能碰到容量上限。元空间可以按需向系统申请内存，减少预估容量的麻烦；它仍受本机内存和配置上限约束，所以仍可能溢出。</p></details>
+<details><summary>字符串常量池在哪？静态变量也都在元空间里吗？</summary><p>先分清两种“池”。<b>运行时常量池</b>属于方法区，每个类或接口各有一份。<b>字符串常量池</b>用来复用内容相同的字符串。在 HotSpot 中，从 JDK 7 起，池中被复用的 <code>String</code> 对象位于普通 Java 堆。</p><p>以 JDK 8+ 的 HotSpot 为例，字段的名称、类型等描述属于类元数据。静态字段的值则随堆里的 <code>Class</code> 对象保存。如果这个值是引用，它还可以指向堆里的另一个对象。</p></details>
+<details><summary>Eden、Survivor、老年代，要算成另外三个区域吗？</summary><p>它们说的是堆的内部组织方式。在常见的分代回收方案里，新对象通常先分配到新生代的 Eden 区。经过回收仍存活的对象可能进入 Survivor 区，存活较久的对象可能晋升到老年代。具体布局因收集器而异；回答五大区域时，这些仍归在“堆”下面。</p></details>
+<details><summary>NIO 或 Netty 常说的直接内存算哪一类？</summary><p>例如 <code>ByteBuffer.allocateDirect(1024)</code> 可以申请直接缓冲区。在常见 HotSpot 实现中，Java 堆里有一个缓冲区对象，实际存放字节的空间在堆外。直接内存是这五类之外的补充，堆还没满时，也可能因为堆外分配失败而报内存不足。</p></details>
+</section>
+<section class="answer" id="recite"><div class="kicker">面试现场　/　约 30 秒</div><h2>试着用自己的话说一遍</h2><blockquote>JVM 运行时内存区域通常分五类。线程私有的有三个：程序计数器记录当前执行的指令位置，虚拟机栈保存 Java 方法调用的栈帧，本地方法栈支持本地方法调用。线程共享的有两个：堆存对象实例和数组，方法区存类信息、方法代码和运行时常量池。这样每个线程能保留自己的执行进度，多个线程也能通过引用访问同一个对象。</blockquote></section>
+<section><h2>合上笔记，试答两题</h2><details><summary>A 和 B 都调用同一个 Java 方法，会共用一个栈帧吗？</summary><p>各有一个栈帧。同一份方法代码可以共享，每一次调用的参数、局部变量和计算过程则各自保存。</p></details><details><summary>A 把一个数组传给 B，B 拿到的是新数组吗？</summary><p>传过去的是引用值的副本，两份引用仍指向堆里的同一个数组。如果两个线程还要同时修改它，程序需要另外考虑同步；区域共享本身不保证线程安全。</p></details></section>
+</main>
+<footer><strong>资料对照</strong>　以题图为学习提纲，规范与实现细节可查阅以下原文。<br>
+<a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html#jvms-2.5">JVM 规范 §2.5–2.6</a>
+<a href="https://docs.oracle.com/javase/8/docs/technotes/guides/vm/enhancements-7.html">JDK 7 字符串池变化</a>
+<a href="https://docs.oracle.com/en/java/javase/24/gctuning/hotspot-virtual-machine-garbage-collection-tuning-guide.pdf">HotSpot 类元数据</a>
+<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/ByteBuffer.html">NIO 直接缓冲区</a></footer>
+</body></html>
